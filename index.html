@@ -97,7 +97,7 @@
 
         .classes-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
             gap: 20px;
             max-width: 1400px;
             margin: 0 auto;
@@ -155,7 +155,6 @@
             margin-bottom: 6px;
             font-size: 0.95rem;
             display: flex;
-            justify-content: space-between;
             align-items: center;
             border-left: 3px solid #3498db;
         }
@@ -163,22 +162,6 @@
         .students-list li .student-name {
             flex-grow: 1;
             word-break: break-word;
-        }
-
-        .students-list li .delete-btn {
-            background: transparent;
-            border: none;
-            color: #e74c3c;
-            font-size: 1.2rem;
-            cursor: pointer;
-            padding: 0 5px;
-            line-height: 1;
-            opacity: 0.6;
-            transition: opacity 0.2s;
-        }
-
-        .students-list li .delete-btn:hover {
-            opacity: 1;
         }
 
         .empty-message {
@@ -214,11 +197,12 @@
             color: #fff;
             border: none;
             border-radius: 8px;
-            padding: 10px 15px;
-            font-size: 0.9rem;
+            padding: 10px 10px;
+            font-size: 0.85rem;
             cursor: pointer;
             transition: background 0.2s;
             font-weight: bold;
+            white-space: nowrap;
         }
 
         .add-form button:hover {
@@ -250,7 +234,7 @@
 
     <div class="classes-grid" id="classesGrid"></div>
 
-    <p class="footer-note">Данные сохраняются в вашем браузере. Для общей базы данных нужен сервер.</p>
+    <p class="footer-note">Данные сохраняются в вашем браузере.</p>
 
     <script>
         // Классы
@@ -313,15 +297,7 @@
             renderClass(className);
         }
 
-        // Удаление ученика
-        function removeStudent(className, index) {
-            const students = loadStudents(className);
-            students.splice(index, 1);
-            saveStudents(className, students);
-            renderClass(className);
-        }
-
-        // Отрисовка одного класса
+        // Отрисовка одного класса (без кнопки удаления)
         function renderClass(className) {
             const card = document.getElementById(`card-${className}`);
             if (!card) return;
@@ -333,12 +309,9 @@
             if (students.length === 0) {
                 list.innerHTML = '<div class="empty-message">Пока никто не записался</div>';
             } else {
-                students.forEach((name, index) => {
+                students.forEach(name => {
                     const li = document.createElement('li');
-                    li.innerHTML = `
-                        <span class="student-name">${escapeHtml(name)}</span>
-                        <button class="delete-btn" title="Удалить" onclick="removeStudent('${className}', ${index})">×</button>
-                    `;
+                    li.innerHTML = `<span class="student-name">${escapeHtml(name)}</span>`;
                     list.appendChild(li);
                 });
             }
@@ -397,7 +370,7 @@
         displayDate();
         renderAll();
 
-        // Автоматическое обновление при смене дня (если выбрана сегодняшняя дата)
+        // Автоматическое обновление при смене дня
         let currentDay = getTodayKey();
         setInterval(() => {
             const newDay = getTodayKey();
